@@ -1,4 +1,4 @@
-# MyFitness — starter
+# MyFitness — [https://aleksey-zablotskiy.github.io/myfitness-pages/](https://aleksey-zablotskiy.github.io/myfitness-pages/)
 
 Первая основа персонального фитнес-кабинета для GitHub Pages.
 
