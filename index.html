@@ -108,7 +108,7 @@
               <p>Отслеживай тренировки, питание и изменения тела в одном месте.</p>
             </div>
 
-            <button class="button button-primary" data-action="add-measurement">
+            <button class="btn btn-primary" data-action="add-measurement">
               + Добавить измерение
             </button>
           </div>
@@ -129,7 +129,7 @@
             <article class="stat-card">
               <div class="stat-label">Тренировки</div>
               <div class="stat-value" id="dashboard-workouts">0</div>
-              <div class="stat-caption">Всего записано</div>
+              <div class="stat-caption">В этом месяце</div>
             </article>
 
             <article class="stat-card">
@@ -194,7 +194,7 @@
                 <h3>Последние тренировки</h3>
                 <p>Твоя тренировочная активность</p>
               </div>
-              <button class="button button-secondary" data-view="workouts">Все тренировки</button>
+              <button class="btn" data-view="workouts">Все тренировки</button>
             </div>
 
             <div id="recent-workouts" class="empty-state">
@@ -275,7 +275,7 @@
               </label>
 
               <div class="full-width form-actions">
-                <button class="button button-primary" type="submit">Сохранить измерение</button>
+                <button class="btn btn-primary" type="submit">Сохранить измерение</button>
               </div>
 
             </form>
@@ -295,9 +295,12 @@
                   <tr>
                     <th>Дата</th>
                     <th>Вес</th>
+                    <th>Грудь</th>
                     <th>Талия</th>
                     <th>Живот</th>
-                    <th>Грудь</th>
+                    <th>Бёдра</th>
+                    <th>Бицепс</th>
+                    <th>Бедро</th>
                     <th>Действия</th>
                   </tr>
                 </thead>
@@ -321,7 +324,7 @@
               <p>Планируй занятия и фиксируй силовые показатели.</p>
             </div>
 
-            <button class="button button-primary" data-action="new-workout">
+            <button class="btn btn-primary" data-action="new-workout">
               + Новая тренировка
             </button>
           </div>
@@ -355,7 +358,7 @@
 
               <div class="exercise-header">
                 <h3>Упражнения</h3>
-                <button type="button" class="button button-secondary" id="add-exercise">
+                <button type="button" class="btn" id="add-exercise">
                   + Упражнение
                 </button>
               </div>
@@ -363,7 +366,7 @@
               <div id="exercise-list"></div>
 
               <div class="form-actions">
-                <button type="submit" class="button button-primary">Сохранить тренировку</button>
+                <button type="submit" class="btn btn-primary">Сохранить тренировку</button>
               </div>
 
             </form>
@@ -468,7 +471,7 @@
               </label>
 
               <div class="full-width form-actions">
-                <button type="button" class="button button-primary">Добавить продукт</button>
+                <button type="submit" class="btn btn-primary">Добавить продукт</button>
               </div>
 
             </form>
@@ -558,11 +561,11 @@
             </div>
 
             <div class="coach-actions">
-              <button class="button button-primary" id="export-ai-data">
+              <button class="btn btn-primary" id="export-ai-data">
                 Экспортировать данные для AI
               </button>
 
-              <label class="button button-secondary file-button">
+              <label class="btn file-button">
                 Импортировать программу
                 <input type="file" id="program-import" accept=".json,.myfitness.program,application/json">
               </label>
@@ -629,7 +632,7 @@
               </label>
 
               <div class="full-width form-actions">
-                <button type="submit" class="button button-primary">Сохранить профиль</button>
+                <button type="submit" class="btn btn-primary">Сохранить профиль</button>
               </div>
 
             </form>
@@ -660,15 +663,15 @@
               </label>
 
               <div class="full-width form-actions">
-                <button type="submit" class="button button-primary" id="login-button">
+                <button type="submit" class="btn btn-primary" id="login-button">
                   Войти
                 </button>
 
-                <button type="button" class="button button-secondary" id="signup-button">
+                <button type="button" class="btn" id="signup-button">
                   Регистрация
                 </button>
 
-                <button type="button" class="button button-secondary" id="logout-button" hidden>
+                <button type="button" class="btn" id="logout-button" hidden>
                   Выйти
                 </button>
               </div>
@@ -676,7 +679,7 @@
             </form>
 
             <div class="cloud-actions">
-              <button type="button" class="button button-primary" id="sync-button" disabled>
+              <button type="button" class="btn btn-primary" id="sync-button" disabled>
                 Синхронизировать данные
               </button>
             </div>
@@ -696,11 +699,11 @@
             </div>
 
             <div class="coach-actions">
-              <button class="button button-secondary" id="export-backup">
+              <button class="btn" id="export-backup">
                 Скачать резервную копию
               </button>
 
-              <label class="button button-secondary file-button">
+              <label class="btn file-button">
                 Восстановить из файла
                 <input type="file" id="backup-import" accept=".json,application/json">
               </label>
