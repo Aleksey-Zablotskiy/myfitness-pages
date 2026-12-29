@@ -1126,3 +1126,20 @@ tbody tr:last-child td {
         padding: 10px 5px;
     }
 }
+
+/* Тренировки */
+#training-root, #manual-workout { display: grid; gap: 14px; margin-bottom: 14px; }
+#training-root [hidden], #manual-workout[hidden] { display: none; }
+#training-root summary { cursor: pointer; }
+#training-root li { margin: 8px 0; }
+.link { background: none; border: 0; padding: 0; color: #a3e635; font: inherit; cursor: pointer; text-align: left; }
+.check { display: flex; gap: 12px; align-items: center; }
+#training-root input[type="checkbox"] { width: 28px; height: 28px; accent-color: #a3e635; }
+.set-row { display: flex; gap: 10px; align-items: end; margin-bottom: 10px; }
+.set-row > span { width: 18px; align-self: center; }
+.set-row label { flex: 1; min-width: 0; font-size: 12px; }
+.set-row label:last-child { flex: 0 0 44px; }
+#training-root .set-row input[type="number"] { width: 100%; min-height: 48px; font-size: 18px; }
+#training-root input[type="text"] { width: 100%; margin: 10px 0; }
+#training-root input, #training-root select { background: #0e1117; color: #e5e7eb; border: 1px solid #2b3240; border-radius: 9px; padding: 8px; }
+.skipped { opacity: .55; }

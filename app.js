@@ -203,10 +203,6 @@
             showView('measurements');
             $('#measurement-weight')?.focus();
         });
-        $('[data-action="new-workout"]')?.addEventListener('click', () => {
-            $('#workout-editor')?.scrollIntoView({ behavior: 'smooth' });
-            $('#workout-name')?.focus();
-        });
         $$('button[data-view]:not(.nav-item)').forEach(button => {
             button.addEventListener('click', () => showView(button.dataset.view));
         });
@@ -563,49 +559,7 @@
     }
 
     function renderWorkouts() {
-        const container = $('#workouts-list');
-        if (!container) return;
-
-        const items = [...data.workouts]
-            .sort((a, b) => b.date.localeCompare(a.date));
-
-        if (!items.length) {
-            container.innerHTML = `
-                <div class="empty-state">
-                    <div class="empty-state-icon">🏋️</div>
-                    <strong>Журнал пока пуст</strong>
-                    Добавьте первую тренировку.
-                </div>`;
-            return;
-        }
-
-        container.innerHTML = items.map(workout => `
-            <div class="record-card">
-                <div class="record-card-header">
-                    <div>
-                        <h4>${escapeHTML(workout.name)}</h4>
-                        <div class="record-meta">${formatDate(workout.date)}</div>
-                    </div>
-                    <div class="record-actions">
-                        <button class="btn btn-danger btn-small"
-                            data-delete-workout="${escapeHTML(workout.id)}">Удалить</button>
-                    </div>
-                </div>
-                ${workout.notes ? `<p>${escapeHTML(workout.notes)}</p>` : ''}
-                <div class="record-details">
-                    ${(workout.exercises || []).length
-                        ? workout.exercises.map(exercise => `
-                            <div>
-                                <strong>${escapeHTML(exercise.name)}</strong> —
-                                ${exercise.sets ?? '—'} × ${escapeHTML(exercise.reps || '—')}
-                                ${exercise.weight !== null && exercise.weight !== undefined
-                                    ? ` · ${round(exercise.weight)} кг` : ''}
-                            </div>
-                        `).join('')
-                        : 'Упражнения не указаны'}
-                </div>
-            </div>
-        `).join('');
+        window.Workouts?.render();
     }
 
     /* -----------------------------------------------------
@@ -928,6 +882,7 @@
 
                 saveData();
                 renderProgram();
+                renderWorkouts();
                 toast('Программа импортирована');
                 syncInBackground();
             } catch (error) {
@@ -956,24 +911,8 @@
             return;
         }
 
-        container.innerHTML = `
-            <div class="record-card">
-                <h4>${escapeHTML(program.name)}</h4>
-                <div class="record-meta">
-                    Импортирована: ${formatDate(program.imported_at?.slice(0, 10))}
-                </div>
-                <pre style="
-                    margin-top:14px;
-                    padding:14px;
-                    overflow:auto;
-                    border-radius:9px;
-                    background:#0e1117;
-                    color:#cbd5e1;
-                    font-size:11px;
-                    white-space:pre-wrap;
-                    word-break:break-word;
-                ">${escapeHTML(JSON.stringify(program.content, null, 2))}</pre>
-            </div>`;
+        container.innerHTML = `<div class="record-card"><h4>${escapeHTML(program.name)}</h4>
+            <div class="record-meta">Откройте раздел «Тренировки», чтобы начать.</div></div>`;
     }
 
     function initImportExport() {
@@ -1408,6 +1347,12 @@
 
         console.log('MyFitness initialized');
     }
+
+    window.MF = {
+        get data() { return data; },
+        saveData, syncInBackground, deleteFromCloud, importProgram,
+        toast, escapeHTML, formatDate, today, uid
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);

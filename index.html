@@ -323,12 +323,12 @@
               <h2>Тренировки</h2>
               <p>Планируй занятия и фиксируй силовые показатели.</p>
             </div>
-
-            <button class="btn btn-primary" data-action="new-workout">
-              + Новая тренировка
-            </button>
           </div>
 
+          <div id="training-root"></div>
+
+          <details id="manual-workout" hidden>
+          <summary>Записать тренировку вручную</summary>
           <article class="panel" id="workout-editor">
             <div class="panel-header">
               <div>
@@ -371,19 +371,8 @@
 
             </form>
           </article>
+          </details>
 
-          <article class="panel">
-            <div class="panel-header">
-              <div>
-                <h3>История тренировок</h3>
-                <p>Архив занятий</p>
-              </div>
-            </div>
-
-            <div id="workouts-list" class="records-list">
-              <div class="empty-state">Пока нет тренировок.</div>
-            </div>
-          </article>
 
         </section>
 
@@ -724,5 +713,6 @@
   <div class="toast-container" id="toast-container"></div>
 
   <script src="app.js"></script>
+  <script src="workouts.js"></script>
 </body>
 </html>
