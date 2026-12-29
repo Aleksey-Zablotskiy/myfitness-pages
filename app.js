@@ -199,6 +199,18 @@
             button.addEventListener('click', () => showView(button.dataset.view));
         });
 
+        $('[data-action="add-measurement"]')?.addEventListener('click', () => {
+            showView('measurements');
+            $('#measurement-weight')?.focus();
+        });
+        $('[data-action="new-workout"]')?.addEventListener('click', () => {
+            $('#workout-editor')?.scrollIntoView({ behavior: 'smooth' });
+            $('#workout-name')?.focus();
+        });
+        $$('button[data-view]:not(.nav-item)').forEach(button => {
+            button.addEventListener('click', () => showView(button.dataset.view));
+        });
+
         $('#mobile-menu')?.addEventListener('click', () => {
             $('#sidebar')?.classList.toggle('open');
         });
@@ -246,7 +258,7 @@
             year: 'numeric'
         }));
 
-        setText('dashboard-weight', latest ? round(latest.weight) : '—');
+        setText('dashboard-weight', latest ? `${round(latest.weight)} кг` : '—');
         setText('dashboard-target', data.profile.target_weight
             ? `${round(data.profile.target_weight)} кг`
             : 'Не задана');
@@ -652,6 +664,11 @@
             .filter(item => item.date === filterDate)
             .sort((a, b) => (a.meal || '').localeCompare(b.meal || ''));
 
+        const dayTotals = sumNutrition(items);
+        ['calories', 'protein', 'fat', 'carbs'].forEach(key => {
+            setText(`nutrition-${key}`, Math.round(dayTotals[key]));
+        });
+
         if (!items.length) {
             container.innerHTML = `
                 <div class="empty-state">
@@ -715,19 +732,21 @@
         const totalMeasurements = data.measurements.length;
         const totalFoodDays = new Set(data.food.map(item => item.date)).size;
 
-        setText('statistics-workouts', totalWorkouts);
-        setText('statistics-measurements', totalMeasurements);
-        setText('statistics-food-days', totalFoodDays);
+        setText('stats-workouts', totalWorkouts);
+        setText('stats-measurements', totalMeasurements);
+        setText('stats-food-days', totalFoodDays);
 
         const latest = getLatestMeasurement();
-        const previous = getPreviousMeasurement();
+        const first = [...data.measurements]
+            .filter(item => item.weight !== null && item.weight !== undefined)
+            .sort((a, b) => a.date.localeCompare(b.date))[0];
 
         let change = '—';
-        if (latest && previous) {
-            const difference = Number(latest.weight) - Number(previous.weight);
+        if (latest && first) {
+            const difference = Number(latest.weight) - Number(first.weight);
             change = `${difference > 0 ? '+' : ''}${round(difference)} кг`;
         }
-        setText('statistics-weight-change', change);
+        setText('stats-weight-change', change);
 
         renderWeightChart('statistics-weight-chart');
     }
@@ -988,6 +1007,7 @@
                 const id = measurementButton.dataset.deleteMeasurement;
                 if (!confirm('Удалить это измерение?')) return;
 
+                deleteFromCloud(TABLES.measurements, id);
                 data.measurements = data.measurements.filter(item => item.id !== id);
                 saveData();
                 renderMeasurements();
@@ -1000,6 +1020,7 @@
                 const id = workoutButton.dataset.deleteWorkout;
                 if (!confirm('Удалить эту тренировку?')) return;
 
+                deleteFromCloud(TABLES.workouts, id);
                 data.workouts = data.workouts.filter(item => item.id !== id);
                 saveData();
                 renderWorkouts();
@@ -1013,6 +1034,7 @@
                 const id = foodButton.dataset.deleteFood;
                 if (!confirm('Удалить эту запись питания?')) return;
 
+                deleteFromCloud(TABLES.food, id);
                 data.food = data.food.filter(item => item.id !== id);
                 saveData();
                 renderFood();
@@ -1095,6 +1117,10 @@
             setText('sidebar-user-name', data.profile.name || 'Локальный профиль');
         }
 
+        const syncButton = $('#sync-button');
+        if (syncButton) syncButton.disabled = !currentUser;
+        setText('sidebar-user-status', currentUser ? 'Облачный режим' : 'Локальный режим');
+
         updateSyncIndicator();
     }
 
@@ -1172,7 +1198,10 @@
     }
 
     function initAuth() {
-        $('#login-button')?.addEventListener('click', signIn);
+        $('#auth-form')?.addEventListener('submit', event => {
+            event.preventDefault();
+            signIn();
+        });
         $('#signup-button')?.addEventListener('click', signUp);
         $('#logout-button')?.addEventListener('click', signOut);
         $('#sync-button')?.addEventListener('click', syncWithCloud);
@@ -1193,6 +1222,13 @@
             .upsert(rows, { onConflict: 'id' });
 
         if (error) throw error;
+    }
+
+    async function deleteFromCloud(table, id) {
+        if (!supabase || !currentUser) return;
+
+        const { error } = await supabase.from(table).delete().eq('id', id);
+        if (error) toast(`Ошибка облака: ${error.message}`, 'error');
     }
 
     async function loadRows(table) {
