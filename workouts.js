@@ -95,7 +95,7 @@ function programHTML() {
     if (!days().length) return `<article class="panel empty-state"><strong>${p ? 'В программе нет тренировочных дней' : 'Программа не загружена'}</strong>Импортируйте JSON с тренировочным планом.</article>${manage}`;
     return `<h3>${e(p.name)}</h3>${days().map((day, i) => `<details class="panel" ${i ? '' : 'open'}>
         <summary>${e(weekday(day))} <strong>${e(day.name || day.id)}</strong></summary>
-        <ul>${(day.exercises || []).map(x => `<li><button class="link" data-ex="${e(x.name)}">${e(x.name)}</button> — ${e(x.sets ?? 1)} × ${e(planReps(x))}${timed(x) && !/сек|sec/i.test(planReps(x)) ? ' сек' : ''}</li>`).join('')}</ul>
+        <ul>${(day.exercises || []).map(x => `<li><button class="link" data-ex="${e(x.name)}">${e(x.name)}</button> — ${e(x.sets ?? 1)} × ${e(planReps(x))}${timed(x) && !/сек|sec/i.test(planReps(x)) ? ' сек' : ''}${window.demoHTML?.(x.name) || ''}</li>`).join('')}</ul>
         <button class="btn btn-primary" data-act="start" data-i="${i}">Начать тренировку</button></details>`).join('')}${manage}`;
 }
 
@@ -113,7 +113,7 @@ function sessionHTML(d) {
         <button class="btn" data-act="cancel">Отменить</button></article>
         ${d.exercises.map((x, i) => `<article class="panel ${x.skipped ? 'skipped' : ''}" data-i="${i}">
         <label class="check"><input type="checkbox" data-all ${complete(x) && !x.skipped ? 'checked' : ''} ${x.skipped ? 'disabled' : ''}><strong>${e(x.name)}</strong></label>
-        <p>План: ${x.plan.sets} × ${e(x.plan.reps)}${x.hint ? `<br><em>${e(x.hint)}</em>` : ''}${lastText(x)}</p>
+        <p>План: ${x.plan.sets} × ${e(x.plan.reps)}${x.hint ? `<br><em>${e(x.hint)}</em>` : ''}${lastText(x)}</p>${window.demoHTML?.(x.name) || ''}
         ${x.skipped ? '' : `${x.log.map((s, j) => `<div class="set-row" data-j="${j}"><span>${j + 1}</span>
             ${x.timed ? '' : `<label>кг<input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" value="${s.w ?? ''}"></label>`}
             <label>${x.timed ? 'секунды' : 'повторы'}<input type="number" inputmode="numeric" min="0" data-f="r" value="${s.r ?? ''}"></label>

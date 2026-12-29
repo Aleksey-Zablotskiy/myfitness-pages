@@ -1157,3 +1157,6 @@ tbody tr:last-child td {
     .app-footer { display: none; }
     .toast-container { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+.demo summary { min-height: 44px; display: flex; align-items: center; color: #a3e635; }
+.demo img { display: block; width: 100%; max-width: 480px; border-radius: 9px; background: #fff; }
