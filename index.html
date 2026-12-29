@@ -1,135 +1,725 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101311">
-  <title>MyFitness</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="MyFitness — персональный дневник тренировок, питания и прогресса.">
+
+  <title>MyFitness — личный фитнес-кабинет</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#"><span class="brand-mark">M</span><span>MyFitness</span></a>
-      <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <nav id="navigation">
-        <button class="nav-item active" data-view="dashboard"><span>◫</span> Обзор</button>
-        <button class="nav-item" data-view="measurements"><span>⌁</span> Измерения</button>
-        <button class="nav-item" data-view="workouts"><span>▣</span> Тренировки</button>
-        <button class="nav-item" data-view="nutrition"><span>◉</span> Питание</button>
-        <button class="nav-item" data-view="statistics"><span>⌁</span> Статистика</button>
-        <button class="nav-item" data-view="coach"><span>✳</span> AI Coach</button>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">M</div>
+        <div>
+          <div class="brand-name">MyFitness</div>
+          <div class="brand-subtitle">PERSONAL TRACKER</div>
+        </div>
+      </div>
+
+      <nav class="navigation">
+        <div class="nav-label">ОБЗОР</div>
+
+        <button class="nav-item active" data-view="dashboard">
+          <span>◫</span> Главная
+        </button>
+
+        <div class="nav-label">МОЙ ПРОГРЕСС</div>
+
+        <button class="nav-item" data-view="measurements">
+          <span>◉</span> Измерения
+        </button>
+
+        <button class="nav-item" data-view="workouts">
+          <span>▤</span> Тренировки
+        </button>
+
+        <button class="nav-item" data-view="nutrition">
+          <span>◒</span> Питание
+        </button>
+
+        <button class="nav-item" data-view="statistics">
+          <span>⌁</span> Статистика
+        </button>
+
+        <div class="nav-label">ИНСТРУМЕНТЫ</div>
+
+        <button class="nav-item" data-view="ai-coach">
+          <span>✦</span> AI Coach
+        </button>
+
+        <button class="nav-item" data-view="settings">
+          <span>⚙</span> Настройки
+        </button>
       </nav>
+
       <div class="sidebar-bottom">
-        <div class="sync-state"><span class="dot"></span><span id="sync-status">Ожидает настройки облака</span></div>
-        <button class="nav-item" data-view="settings"><span>⚙</span> Настройки</button>
+        <div class="user-card">
+          <div class="user-avatar">U</div>
+          <div class="user-info">
+            <strong id="sidebar-user-name">Мой профиль</strong>
+            <span id="sidebar-user-status">Локальный режим</span>
+          </div>
+        </div>
       </div>
     </aside>
 
-    <main class="main">
+    <main class="main-content">
+
       <header class="topbar">
-        <div><div class="eyebrow">ПЕРСОНАЛЬНЫЙ ФИТНЕС-КАБИНЕТ</div><h1 id="page-title">Обзор</h1></div>
-        <div class="top-actions"><span class="today" id="today-label"></span><div class="avatar">Я</div></div>
+        <button class="mobile-menu" id="mobile-menu" aria-label="Открыть меню">☰</button>
+
+        <div>
+          <div class="topbar-date" id="current-date"></div>
+          <h1 id="page-title">Главная</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="sync-indicator" id="sync-indicator">
+            <span class="status-dot"></span>
+            Локально
+          </span>
+        </div>
       </header>
 
-      <section class="view active" id="view-dashboard">
-        <div class="welcome-row">
-          <div><h2>Работаем на результат.</h2><p>Последовательность важнее идеальности. Фиксируй результаты — будем корректировать план по фактам.</p></div>
-          <button class="primary" data-go="measurements">＋ Добавить замер</button>
-        </div>
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-heading">ТЕКУЩИЙ ВЕС <span>↗</span></div><div class="stat-value" id="current-weight">— <small>кг</small></div><div class="stat-foot" id="weight-change">Добавь первое измерение</div></article>
-          <article class="stat-card"><div class="stat-heading">ЦЕЛЕВОЙ ВЕС <span>◎</span></div><div class="stat-value" id="target-weight">— <small>кг</small></div><div class="stat-foot">Настраивается в профиле</div></article>
-          <article class="stat-card"><div class="stat-heading">ТРЕНИРОВКИ В МЕСЯЦ <span>▣</span></div><div class="stat-value" id="month-workouts">0</div><div class="stat-foot">Завершённые тренировки</div></article>
-          <article class="stat-card"><div class="stat-heading">КАЛОРИИ СЕГОДНЯ <span>◉</span></div><div class="stat-value" id="today-calories">0 <small>ккал</small></div><div class="stat-foot">Записано за сегодня</div></article>
-        </div>
-        <div class="content-grid">
-          <article class="panel chart-panel"><div class="panel-head"><div><h3>Динамика веса</h3><p>История измерений</p></div><span class="chip">Всё время</span></div><div class="chart-wrap"><canvas id="weight-chart"></canvas><div class="empty-chart" id="weight-empty">Здесь появится график после первого замера</div></div></article>
-          <article class="panel"><div class="panel-head"><div><h3>Ближайшая тренировка</h3><p>Твой план</p></div><span class="chip green">3 раза в неделю</span></div><div class="next-workout"><div class="workout-icon">↗</div><div><strong>Программа ещё не добавлена</strong><p>Сначала внесём исходные данные и составим план.</p></div></div><button class="secondary full" data-go="workouts">Открыть тренировки</button></article>
-        </div>
-        <article class="panel progress-panel"><div class="panel-head"><div><h3>Путь к цели</h3><p>Прогресс будет рассчитан после добавления веса и целевого значения</p></div><strong id="goal-progress">—</strong></div><div class="progress-track"><div id="goal-progress-bar"></div></div></article>
-      </section>
+      <div class="content">
 
-      <section class="view" id="view-measurements">
-        <div class="section-intro"><div><h2>Измерения тела</h2><p>Записывай вес и объёмы регулярно, желательно в одинаковых условиях.</p></div></div>
-        <form class="panel form-grid" id="measurement-form">
-          <label>Дата<input type="date" name="date" required></label>
-          <label>Вес, кг<input type="number" name="weight_kg" min="0" max="500" step="0.1" placeholder="Например, 92.4"></label>
-          <label>Рост, см<input type="number" name="height_cm" min="0" max="250" step="0.1" placeholder="Например, 180"></label>
-          <label>Грудь, см<input type="number" name="chest_cm" min="0" step="0.1"></label>
-          <label>Талия, см<input type="number" name="waist_cm" min="0" step="0.1"></label>
-          <label>Живот, см<input type="number" name="abdomen_cm" min="0" step="0.1"></label>
-          <label>Бёдра, см<input type="number" name="hips_cm" min="0" step="0.1"></label>
-          <label>Бицепс, см<input type="number" name="biceps_cm" min="0" step="0.1"></label>
-          <label>Бедро, см<input type="number" name="thigh_cm" min="0" step="0.1"></label>
-          <label class="wide">Заметка<input type="text" name="notes" placeholder="Самочувствие, условия замера..."></label>
-          <div class="wide form-actions"><button class="primary" type="submit">Сохранить измерение</button></div>
-        </form>
-        <article class="panel table-panel"><div class="panel-head"><div><h3>История измерений</h3><p>Все сохранённые записи</p></div></div><div class="table-scroll"><table><thead><tr><th>Дата</th><th>Вес</th><th>Грудь</th><th>Талия</th><th>Живот</th><th>Бёдра</th><th></th></tr></thead><tbody id="measurements-table"><tr><td colspan="7" class="muted">Пока нет записей</td></tr></tbody></table></div></article>
-      </section>
+        <!-- DASHBOARD -->
+        <section class="view active" id="view-dashboard">
 
-      <section class="view" id="view-workouts">
-        <div class="section-intro"><div><h2>Тренировки</h2><p>План, упражнения и фактические результаты. Программа пока не задана.</p></div><button class="primary" id="add-workout-btn">＋ Записать тренировку</button></div>
-        <div class="panel empty-state"><div class="empty-icon">▣</div><h3>Начнём с твоей программы</h3><p>После уточнения опыта, доступного времени и ограничений сформируем 3-дневный план для тренажёрного зала.</p></div>
-        <div id="workout-log" class="stack"></div>
-      </section>
+          <div class="welcome-section">
+            <div>
+              <div class="eyebrow">ТВОЙ ПУТЬ К ЦЕЛИ</div>
+              <h2>Каждый день — шаг вперёд.</h2>
+              <p>Отслеживай тренировки, питание и изменения тела в одном месте.</p>
+            </div>
 
-      <section class="view" id="view-nutrition">
-        <div class="section-intro"><div><h2>Питание</h2><p>Простой дневник еды и калорий. Цели по калориям и БЖУ зададим после исходных данных.</p></div></div>
-        <form class="panel form-grid" id="food-form">
-          <label>Дата<input type="date" name="date" required></label>
-          <label class="wide">Продукт / блюдо<input name="title" required placeholder="Например, овсянка с бананом"></label>
-          <label>Калории, ккал<input type="number" name="calories" min="0" step="1" required></label>
-          <label>Белки, г<input type="number" name="protein_g" min="0" step="0.1"></label>
-          <label>Жиры, г<input type="number" name="fat_g" min="0" step="0.1"></label>
-          <label>Углеводы, г<input type="number" name="carbs_g" min="0" step="0.1"></label>
-          <div class="wide form-actions"><button class="primary" type="submit">Добавить в дневник</button></div>
-        </form>
-        <article class="panel"><div class="panel-head"><div><h3>Сегодня</h3><p id="nutrition-date"></p></div><strong id="nutrition-total">0 ккал</strong></div><div id="food-list" class="food-list"><p class="muted">Пока нет записей за сегодня.</p></div></article>
-      </section>
+            <button class="button button-primary" data-action="add-measurement">
+              + Добавить измерение
+            </button>
+          </div>
 
-      <section class="view" id="view-statistics">
-        <div class="section-intro"><div><h2>Статистика</h2><p>Сводка будет наполняться по мере ведения дневника.</p></div></div>
-        <div class="stats-grid"><article class="stat-card"><div class="stat-heading">ЗАМЕРОВ</div><div class="stat-value" id="total-measurements">0</div></article><article class="stat-card"><div class="stat-heading">ТРЕНИРОВОК</div><div class="stat-value" id="total-workouts">0</div></article><article class="stat-card"><div class="stat-heading">ЗАПИСЕЙ ПИТАНИЯ</div><div class="stat-value" id="total-food">0</div></article></div>
-        <article class="panel"><h3>Вес тела</h3><div class="chart-wrap tall"><canvas id="stats-weight-chart"></canvas></div></article>
-      </section>
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-label">Текущий вес</div>
+              <div class="stat-value" id="dashboard-weight">— <small>кг</small></div>
+              <div class="stat-caption" id="dashboard-weight-change">Нет данных</div>
+            </article>
 
-      <section class="view" id="view-coach">
-        <div class="section-intro"><div><h2>AI Coach</h2><p>Экспортируй фактические данные для анализа в ChatGPT и импортируй обратно новую программу.</p></div></div>
-        <div class="content-grid">
-          <article class="panel coach-card"><div class="coach-symbol">↑</div><h3>Экспорт данных</h3><p>Выгрузить измерения, питание, тренировки, настройки и текущую программу в JSON.</p><button class="primary full" id="export-btn">Скачать fitness_data.json</button></article>
-          <article class="panel coach-card"><div class="coach-symbol">↓</div><h3>Импорт программы</h3><p>Загрузи JSON с новой программой, подготовленной ChatGPT. Перед заменой текущая программа будет сохранена в резервной копии.</p><label class="upload-button">Выбрать JSON-файл<input type="file" id="import-file" accept=".json,application/json" hidden></label></article>
-        </div>
-        <article class="panel"><h3>Инструкция для ChatGPT</h3><p class="muted">Скачай экспорт и прикрепи его в чат. Попроси проанализировать динамику и вернуть новую программу в формате JSON по шаблону MyFitness. Импорт программы не должен менять историю твоих измерений и тренировок.</p></article>
-      </section>
+            <article class="stat-card">
+              <div class="stat-label">Целевой вес</div>
+              <div class="stat-value" id="dashboard-target">— <small>кг</small></div>
+              <div class="stat-caption">Твоя цель</div>
+            </article>
 
-      <section class="view" id="view-settings">
-        <div class="section-intro"><div><h2>Настройки</h2><p>Профиль, цель и подключение облачной базы.</p></div></div>
-        <form class="panel form-grid" id="profile-form">
-          <label>Рост, см<input type="number" name="height_cm" min="100" max="250" step="0.1"></label>
-          <label>Целевой вес, кг<input type="number" name="target_weight_kg" min="20" max="300" step="0.1" placeholder="Например, 80"></label>
-          <label>Дата рождения<input type="date" name="birth_date"></label>
-          <label>Пол для расчётов<select name="sex"><option value="">Не указывать</option><option value="male">Мужской</option><option value="female">Женский</option></select></label>
-          <div class="wide form-actions"><button class="primary">Сохранить профиль</button></div>
-        </form>
-        <form class="panel form-grid" id="cloud-form">
-          <div class="wide"><h3>Подключение Supabase</h3><p class="muted">Пока приложение работает локально в этом браузере. Вставь URL и publishable/anon key своего проекта Supabase после создания таблиц по файлу supabase.sql.</p></div>
-          <label class="wide">Project URL<input name="url" type="url" placeholder="https://xxxx.supabase.co"></label>
-          <label class="wide">Publishable / anon key<input name="key" type="password" placeholder="sb_publishable_... или legacy anon key"></label>
-          <div class="wide form-actions"><button class="primary">Подключить облако</button><button class="secondary" type="button" id="disconnect-cloud">Отключить</button></div>
-          <p class="wide muted small">Используй только публичный ключ проекта. Не вставляй service_role / secret key. До настройки авторизации и RLS облачная синхронизация не включается.</p>
-        </form>
-      </section>
+            <article class="stat-card">
+              <div class="stat-label">Тренировки</div>
+              <div class="stat-value" id="dashboard-workouts">0</div>
+              <div class="stat-caption">Всего записано</div>
+            </article>
 
-      <footer>MYFITNESS <span>•</span> Личные данные хранятся под твоим контролем</footer>
+            <article class="stat-card">
+              <div class="stat-label">Калории сегодня</div>
+              <div class="stat-value" id="dashboard-calories">0 <small>ккал</small></div>
+              <div class="stat-caption">Из дневника питания</div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Динамика веса</h3>
+                  <p>Изменение массы тела</p>
+                </div>
+                <span class="panel-badge">История</span>
+              </div>
+
+              <div class="chart-container">
+                <canvas id="weight-chart"></canvas>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Питание сегодня</h3>
+                  <p>Потребление калорий</p>
+                </div>
+              </div>
+
+              <div class="calorie-summary">
+                <div class="calorie-number" id="calorie-total">0</div>
+                <div class="calorie-caption">из <span id="calorie-goal">2200</span> ккал</div>
+              </div>
+
+              <div class="progress-track">
+                <div class="progress-fill" id="calorie-progress"></div>
+              </div>
+
+              <div class="macro-grid">
+                <div>
+                  <strong id="dashboard-protein">0 г</strong>
+                  <span>Белки</span>
+                </div>
+                <div>
+                  <strong id="dashboard-fat">0 г</strong>
+                  <span>Жиры</span>
+                </div>
+                <div>
+                  <strong id="dashboard-carbs">0 г</strong>
+                  <span>Углеводы</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Последние тренировки</h3>
+                <p>Твоя тренировочная активность</p>
+              </div>
+              <button class="button button-secondary" data-view="workouts">Все тренировки</button>
+            </div>
+
+            <div id="recent-workouts" class="empty-state">
+              Пока нет записанных тренировок.
+            </div>
+          </article>
+
+        </section>
+
+        <!-- MEASUREMENTS -->
+        <section class="view" id="view-measurements">
+
+          <div class="section-intro">
+            <div>
+              <h2>Измерения тела</h2>
+              <p>Отслеживай изменения и оценивай прогресс.</p>
+            </div>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Новое измерение</h3>
+                <p>Заполни известные показатели</p>
+              </div>
+            </div>
+
+            <form id="measurement-form" class="form-grid">
+
+              <label>
+                Дата
+                <input type="date" id="measurement-date" required>
+              </label>
+
+              <label>
+                Вес, кг
+                <input type="number" step="0.1" id="measurement-weight" placeholder="Например, 85.5">
+              </label>
+
+              <label>
+                Грудь, см
+                <input type="number" step="0.1" id="measurement-chest">
+              </label>
+
+              <label>
+                Талия, см
+                <input type="number" step="0.1" id="measurement-waist">
+              </label>
+
+              <label>
+                Живот, см
+                <input type="number" step="0.1" id="measurement-belly">
+              </label>
+
+              <label>
+                Бёдра, см
+                <input type="number" step="0.1" id="measurement-hips">
+              </label>
+
+              <label>
+                Бицепс, см
+                <input type="number" step="0.1" id="measurement-biceps">
+              </label>
+
+              <label>
+                Бедро, см
+                <input type="number" step="0.1" id="measurement-thigh">
+              </label>
+
+              <label>
+                Рост, см
+                <input type="number" step="0.1" id="measurement-height">
+              </label>
+
+              <label class="full-width">
+                Комментарий
+                <input type="text" id="measurement-notes" placeholder="Дополнительная информация">
+              </label>
+
+              <div class="full-width form-actions">
+                <button class="button button-primary" type="submit">Сохранить измерение</button>
+              </div>
+
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>История измерений</h3>
+                <p>Все сохранённые результаты</p>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Дата</th>
+                    <th>Вес</th>
+                    <th>Талия</th>
+                    <th>Живот</th>
+                    <th>Грудь</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="measurements-table"></tbody>
+              </table>
+            </div>
+
+            <div id="measurements-empty" class="empty-state">
+              Добавь первое измерение.
+            </div>
+          </article>
+
+        </section>
+
+        <!-- WORKOUTS -->
+        <section class="view" id="view-workouts">
+
+          <div class="section-intro">
+            <div>
+              <h2>Тренировки</h2>
+              <p>Планируй занятия и фиксируй силовые показатели.</p>
+            </div>
+
+            <button class="button button-primary" data-action="new-workout">
+              + Новая тренировка
+            </button>
+          </div>
+
+          <article class="panel" id="workout-editor">
+            <div class="panel-header">
+              <div>
+                <h3>Записать тренировку</h3>
+                <p>Укажи упражнения и выполненные подходы</p>
+              </div>
+            </div>
+
+            <form id="workout-form">
+
+              <div class="form-grid">
+                <label>
+                  Дата
+                  <input type="date" id="workout-date" required>
+                </label>
+
+                <label>
+                  Название тренировки
+                  <input type="text" id="workout-name" placeholder="Например, Грудь и трицепс" required>
+                </label>
+
+                <label class="full-width">
+                  Комментарий
+                  <input type="text" id="workout-notes" placeholder="Самочувствие, заметки">
+                </label>
+              </div>
+
+              <div class="exercise-header">
+                <h3>Упражнения</h3>
+                <button type="button" class="button button-secondary" id="add-exercise">
+                  + Упражнение
+                </button>
+              </div>
+
+              <div id="exercise-list"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="button button-primary">Сохранить тренировку</button>
+              </div>
+
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>История тренировок</h3>
+                <p>Архив занятий</p>
+              </div>
+            </div>
+
+            <div id="workouts-list" class="records-list">
+              <div class="empty-state">Пока нет тренировок.</div>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- NUTRITION -->
+        <section class="view" id="view-nutrition">
+
+          <div class="section-intro">
+            <div>
+              <h2>Питание</h2>
+              <p>Контролируй калории и баланс макронутриентов.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-label">Калории</div>
+              <div class="stat-value" id="nutrition-calories">0</div>
+              <div class="stat-caption">ккал за день</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Белки</div>
+              <div class="stat-value" id="nutrition-protein">0 <small>г</small></div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Жиры</div>
+              <div class="stat-value" id="nutrition-fat">0 <small>г</small></div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Углеводы</div>
+              <div class="stat-value" id="nutrition-carbs">0 <small>г</small></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Добавить приём пищи</h3>
+                <p>Укажи продукт и его пищевую ценность</p>
+              </div>
+            </div>
+
+            <form id="food-form" class="form-grid">
+
+              <label>
+                Дата
+                <input type="date" id="food-date" required>
+              </label>
+
+              <label>
+                Приём пищи
+                <select id="food-meal">
+                  <option value="Завтрак">Завтрак</option>
+                  <option value="Обед">Обед</option>
+                  <option value="Ужин">Ужин</option>
+                  <option value="Перекус">Перекус</option>
+                </select>
+              </label>
+
+              <label class="full-width">
+                Название продукта
+                <input type="text" id="food-name" placeholder="Например, куриная грудка" required>
+              </label>
+
+              <label>
+                Калории, ккал
+                <input type="number" min="0" step="1" id="food-calories" required>
+              </label>
+
+              <label>
+                Белки, г
+                <input type="number" min="0" step="0.1" id="food-protein" value="0">
+              </label>
+
+              <label>
+                Жиры, г
+                <input type="number" min="0" step="0.1" id="food-fat" value="0">
+              </label>
+
+              <label>
+                Углеводы, г
+                <input type="number" min="0" step="0.1" id="food-carbs" value="0">
+              </label>
+
+              <div class="full-width form-actions">
+                <button type="submit" class="button button-primary">Добавить продукт</button>
+              </div>
+
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Дневник питания</h3>
+                <p>Записи за выбранную дату</p>
+              </div>
+
+              <input type="date" id="nutrition-filter-date">
+            </div>
+
+            <div id="food-list" class="records-list">
+              <div class="empty-state">Записей пока нет.</div>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="view" id="view-statistics">
+
+          <div class="section-intro">
+            <div>
+              <h2>Статистика</h2>
+              <p>Общая картина твоего прогресса.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-label">Изменение веса</div>
+              <div class="stat-value" id="stats-weight-change">—</div>
+              <div class="stat-caption">кг с первого измерения</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Всего тренировок</div>
+              <div class="stat-value" id="stats-workouts">0</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Дней с записями питания</div>
+              <div class="stat-value" id="stats-food-days">0</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Измерений</div>
+              <div class="stat-value" id="stats-measurements">0</div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Вес</h3>
+                <p>История изменения массы тела</p>
+              </div>
+            </div>
+            <div class="chart-container large-chart">
+              <canvas id="statistics-weight-chart"></canvas>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- AI COACH -->
+        <section class="view" id="view-ai-coach">
+
+          <div class="section-intro">
+            <div>
+              <h2>AI Coach</h2>
+              <p>Подготовь данные для анализа с помощью ChatGPT.</p>
+            </div>
+          </div>
+
+          <article class="panel">
+            <div class="coach-intro">
+              <div class="coach-icon">✦</div>
+              <div>
+                <h3>Твой персональный помощник</h3>
+                <p>Экспортируй историю тренировок, питания и измерений. Передай JSON в ChatGPT для анализа и рекомендаций.</p>
+              </div>
+            </div>
+
+            <div class="coach-actions">
+              <button class="button button-primary" id="export-ai-data">
+                Экспортировать данные для AI
+              </button>
+
+              <label class="button button-secondary file-button">
+                Импортировать программу
+                <input type="file" id="program-import" accept=".json,.myfitness.program,application/json">
+              </label>
+            </div>
+
+            <div class="notice">
+              <strong>Как это работает</strong>
+              <p>Экспорт содержит твои данные. ChatGPT может проанализировать динамику и сформировать новую программу в формате JSON. Её можно будет импортировать обратно.</p>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Текущая программа</h3>
+                <p>Твоя тренировочная структура</p>
+              </div>
+            </div>
+            <div id="current-program" class="empty-state">
+              Программа пока не загружена.
+            </div>
+          </article>
+
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" id="view-settings">
+
+          <div class="section-intro">
+            <div>
+              <h2>Настройки</h2>
+              <p>Профиль, цели и облачная синхронизация.</p>
+            </div>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Профиль</h3>
+                <p>Основная информация</p>
+              </div>
+            </div>
+
+            <form id="profile-form" class="form-grid">
+
+              <label>
+                Имя
+                <input type="text" id="profile-name" placeholder="Как к тебе обращаться">
+              </label>
+
+              <label>
+                Рост, см
+                <input type="number" step="0.1" id="profile-height">
+              </label>
+
+              <label>
+                Целевой вес, кг
+                <input type="number" step="0.1" id="profile-target-weight">
+              </label>
+
+              <label>
+                Цель калорий, ккал
+                <input type="number" id="profile-calorie-goal">
+              </label>
+
+              <div class="full-width form-actions">
+                <button type="submit" class="button button-primary">Сохранить профиль</button>
+              </div>
+
+            </form>
+          </article>
+
+          <article class="panel" id="cloud-form">
+            <div class="panel-header">
+              <div>
+                <h3>Облачное хранилище</h3>
+                <p>Supabase — доступ к данным с разных устройств.</p>
+              </div>
+            </div>
+
+            <div id="auth-status" class="notice">
+              Для облачной синхронизации войди в аккаунт.
+            </div>
+
+            <form id="auth-form" class="form-grid">
+
+              <label class="full-width">
+                Email
+                <input type="email" id="auth-email" autocomplete="email" required>
+              </label>
+
+              <label class="full-width">
+                Пароль
+                <input type="password" id="auth-password" autocomplete="current-password" minlength="6" required>
+              </label>
+
+              <div class="full-width form-actions">
+                <button type="submit" class="button button-primary" id="login-button">
+                  Войти
+                </button>
+
+                <button type="button" class="button button-secondary" id="signup-button">
+                  Регистрация
+                </button>
+
+                <button type="button" class="button button-secondary" id="logout-button" hidden>
+                  Выйти
+                </button>
+              </div>
+
+            </form>
+
+            <div class="cloud-actions">
+              <button type="button" class="button button-primary" id="sync-button" disabled>
+                Синхронизировать данные
+              </button>
+            </div>
+
+            <p class="help-text">
+              Локальные данные не удаляются при входе или синхронизации.
+              Перед первым переносом рекомендуется экспортировать резервную копию.
+            </p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Резервная копия</h3>
+                <p>Сохрани все данные в JSON-файл.</p>
+              </div>
+            </div>
+
+            <div class="coach-actions">
+              <button class="button button-secondary" id="export-backup">
+                Скачать резервную копию
+              </button>
+
+              <label class="button button-secondary file-button">
+                Восстановить из файла
+                <input type="file" id="backup-import" accept=".json,application/json">
+              </label>
+            </div>
+          </article>
+
+        </section>
+
+      </div>
+
+      <footer class="app-footer">
+        MyFitness · Personal Fitness Tracker
+      </footer>
+
     </main>
   </div>
-  <div class="toast" id="toast" role="status"></div>
+
+  <div class="toast-container" id="toast-container"></div>
+
   <script src="app.js"></script>
 </body>
 </html>
