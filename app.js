@@ -1282,6 +1282,7 @@
         try {
             await uploadLocalData();
             await downloadCloudData();
+            await window.Activity?.sync(supabase, currentUser.id);
 
             setSyncStatus('Синхронизировано', 'online');
             toast('Данные синхронизированы');

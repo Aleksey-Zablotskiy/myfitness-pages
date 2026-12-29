@@ -1160,3 +1160,6 @@ tbody tr:last-child td {
 
 .demo summary { min-height: 44px; display: flex; align-items: center; color: #a3e635; }
 .demo img { display: block; width: 100%; max-width: 480px; border-radius: 9px; background: #fff; }
+
+#activity-card { display: grid; gap: 12px; margin-bottom: 14px; }
+#activity-card .btn { text-align: center; text-decoration: none; min-height: 44px; }
