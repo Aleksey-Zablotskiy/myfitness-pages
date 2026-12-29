@@ -54,6 +54,37 @@ function start(index) {
     save();
 }
 
+function startFree() {
+    if (D().draft) return;
+    D().draft = { name: 'Вне плана', started: new Date().toISOString(), exercises: [] };
+    save();
+}
+
+const lastDone = name => byDate().flatMap(w => w.exercises || []).find(p => p.name === name && doneSets(p).length);
+
+function addExercise() {
+    const name = q('#new-exercise').value.trim();
+    if (!name) return MF().toast('Введите название упражнения', 'error');
+    const isTime = q('#new-type').value === 'time';
+    const prev = lastDone(name);
+    const last = prev ? doneSets(prev).pop() : null;
+    D().draft.exercises.push({ name, timed: isTime, plan: null, note: '', skipped: false,
+        log: [{ w: isTime ? null : last?.w ?? null, r: last?.r ?? null, done: false }] });
+    MF().saveData();
+    render();
+}
+
+function adderHTML() {
+    const names = new Set(['Отжимания', 'Жим гантелей', 'Приседания', 'Планка',
+        ...D().programs.flatMap(p => (p.content?.days || []).flatMap(d => (d.exercises || []).map(x => x.name))),
+        ...D().workouts.flatMap(w => (w.exercises || []).map(x => x.name))]);
+    return `<article class="panel adder"><strong>Добавить упражнение</strong>
+        <input type="text" id="new-exercise" list="exercise-names" placeholder="Например, отжимания">
+        <datalist id="exercise-names">${[...names].map(n => `<option value="${e(n)}"></option>`).join('')}</datalist>
+        <select id="new-type"><option value="reps">Повторы (вес по желанию)</option><option value="time">На время, секунды</option></select>
+        <button class="btn" data-act="new-exercise">+ Добавить</button></article>`;
+}
+
 function save() { MF().saveData(); render(); window.scrollTo(0, 0); }
 
 const complete = x => x.log.length > 0 && x.log.every(s => s.done);
@@ -113,7 +144,7 @@ function sessionHTML(d) {
         <button class="btn" data-act="cancel">Отменить</button></article>
         ${d.exercises.map((x, i) => `<article class="panel ${x.skipped ? 'skipped' : ''}" data-i="${i}">
         <label class="check"><input type="checkbox" data-all ${complete(x) && !x.skipped ? 'checked' : ''} ${x.skipped ? 'disabled' : ''}><strong>${e(x.name)}</strong></label>
-        <p>План: ${x.plan.sets} × ${e(x.plan.reps)}${x.hint ? `<br><em>${e(x.hint)}</em>` : ''}${lastText(x)}</p>${window.demoHTML?.(x.name) || ''}
+        <p>${x.plan ? `План: ${x.plan.sets} × ${e(x.plan.reps)}` : 'Вне плана'}${x.hint ? `<br><em>${e(x.hint)}</em>` : ''}${lastText(x)}</p>${window.demoHTML?.(x.name) || ''}
         ${x.skipped ? '' : `${x.log.map((s, j) => `<div class="set-row" data-j="${j}"><span>${j + 1}</span>
             ${x.timed ? '' : `<label>кг<input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" value="${s.w ?? ''}"></label>`}
             <label>${x.timed ? 'секунды' : 'повторы'}<input type="number" inputmode="numeric" min="0" data-f="r" value="${s.r ?? ''}"></label>
@@ -121,6 +152,7 @@ function sessionHTML(d) {
         <button class="btn btn-small" data-act="add">+ Подход</button> <button class="btn btn-small" data-act="remove">− Подход</button>
         <input type="text" data-note placeholder="Заметка" value="${e(x.note)}">`}
         <button class="btn btn-small" data-act="skip">${x.skipped ? 'Вернуть' : 'Пропустить'}</button></article>`).join('')}
+        ${adderHTML()}
         <button class="btn btn-primary" data-act="finish">Завершить тренировку</button>`;
 }
 
@@ -166,6 +198,7 @@ function render() {
     if (d) { root.innerHTML = sessionHTML(d); return; }
     root.innerHTML = `<div class="coach-actions">${[['program', 'Моя программа'], ['history', 'История']].map(([k, t]) =>
         `<button class="btn ${tab === k ? 'btn-primary' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>` +
+        '<button class="btn btn-primary" data-act="free">+ Тренировка вне плана (дома или в зале)</button>' +
         (tab === 'program' ? programHTML() : byDate().map(workoutHTML).join('') || '<div class="empty-state">Тренировок пока нет.</div>');
 }
 
@@ -180,6 +213,8 @@ view.addEventListener('click', ev => {
     else if (act === 'back') { exerciseName = null; render(); }
     else if (act === 'start') start(Number(b.dataset.i));
     else if (act === 'finish') finish();
+    else if (act === 'free') startFree();
+    else if (act === 'new-exercise') addExercise();
     else if (act === 'cancel' && confirm('Отменить тренировку без сохранения?')) { D().draft = null; save(); }
     else if (act === 'drop' && confirm('Удалить программу? История тренировок останется.')) {
         const id = D().activeProgramId;
