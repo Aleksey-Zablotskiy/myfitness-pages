@@ -1143,3 +1143,17 @@ tbody tr:last-child td {
 #training-root input[type="text"] { width: 100%; margin: 10px 0; }
 #training-root input, #training-root select { background: #0e1117; color: #e5e7eb; border: 1px solid #2b3240; border-radius: 9px; padding: 8px; }
 .skipped { opacity: .55; }
+
+/* Телефон */
+.bottom-nav { display: none; }
+@media (max-width: 760px) {
+    input, select, #training-root input, #training-root select { font-size: 16px !important; }
+    #training-root .set-row input[type="number"] { font-size: 20px !important; }
+    .btn, .btn-small { min-height: 44px; }
+    .check { min-height: 44px; }
+    .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #14171e; border-top: 1px solid #2b3240; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .bottom-nav button { flex: 1; min-height: 56px; background: none; border: 0; color: #e5e7eb; font: inherit; font-size: 12px; }
+    .content { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+    .app-footer { display: none; }
+    .toast-container { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
+}

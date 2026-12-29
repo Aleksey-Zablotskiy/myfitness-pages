@@ -43,7 +43,7 @@ function start(index) {
             const prev = byDate().flatMap(w => w.exercises || []).find(p => p.name === x.name && doneSets(p).length);
             const last = prev ? doneSets(prev) : [];
             return {
-                name: x.name, timed: timed(x), plan: { sets: Number(x.sets) || 1, reps: planReps(x) }, note: '', skipped: false,
+                name: x.name, hint: x.notes || '', timed: timed(x), plan: { sets: Number(x.sets) || 1, reps: planReps(x) }, note: '', skipped: false,
                 log: Array.from({ length: Number(x.sets) || 1 }, (_, i) => ({
                     w: (last[i] || last[last.length - 1])?.w ?? num(x.weight),
                     r: parseInt(planReps(x), 10) || null, done: false
@@ -99,6 +99,11 @@ function programHTML() {
         <button class="btn btn-primary" data-act="start" data-i="${i}">Начать тренировку</button></details>`).join('')}${manage}`;
 }
 
+function lastText(x) {
+    const p = byDate().flatMap(w => w.exercises || []).find(p => p.name === x.name && doneSets(p).length);
+    return p ? `<br>В прошлый раз: ${e(doneSets(p).map(s => setText(x, s)).join(', '))}` : '';
+}
+
 function sessionHTML(d) {
     const at = new Date(d.started);
     return `<article class="panel session-head"><h3>${e(d.name)}</h3>
@@ -108,14 +113,15 @@ function sessionHTML(d) {
         <button class="btn" data-act="cancel">Отменить</button></article>
         ${d.exercises.map((x, i) => `<article class="panel ${x.skipped ? 'skipped' : ''}" data-i="${i}">
         <label class="check"><input type="checkbox" data-all ${complete(x) && !x.skipped ? 'checked' : ''} ${x.skipped ? 'disabled' : ''}><strong>${e(x.name)}</strong></label>
-        <p>План: ${x.plan.sets} × ${e(x.plan.reps)}</p>
+        <p>План: ${x.plan.sets} × ${e(x.plan.reps)}${x.hint ? `<br><em>${e(x.hint)}</em>` : ''}${lastText(x)}</p>
         ${x.skipped ? '' : `${x.log.map((s, j) => `<div class="set-row" data-j="${j}"><span>${j + 1}</span>
             ${x.timed ? '' : `<label>кг<input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" value="${s.w ?? ''}"></label>`}
             <label>${x.timed ? 'секунды' : 'повторы'}<input type="number" inputmode="numeric" min="0" data-f="r" value="${s.r ?? ''}"></label>
             <label>готово<input type="checkbox" data-f="done" ${s.done ? 'checked' : ''}></label></div>`).join('')}
         <button class="btn btn-small" data-act="add">+ Подход</button> <button class="btn btn-small" data-act="remove">− Подход</button>
         <input type="text" data-note placeholder="Заметка" value="${e(x.note)}">`}
-        <button class="btn btn-small" data-act="skip">${x.skipped ? 'Вернуть' : 'Пропустить'}</button></article>`).join('')}`;
+        <button class="btn btn-small" data-act="skip">${x.skipped ? 'Вернуть' : 'Пропустить'}</button></article>`).join('')}
+        <button class="btn btn-primary" data-act="finish">Завершить тренировку</button>`;
 }
 
 function workoutHTML(w) {
